@@ -1,0 +1,333 @@
+{
+  "project": {
+    "name": "MikroTik Enterprise Network Infrastructure",
+    "organisation": "Heritage Worldwide Synergy Ltd",
+    "engineer": "Rotiba Oluwafemi David",
+    "role": "Lead Network Engineer",
+    "country": "Nigeria",
+    "version": "1.0",
+    "configuration_type": "Reconstructed Reference Design",
+    "validation_status": "Pending Laboratory Testing"
+  },
+  "infrastructure": {
+    "architecture": "Hierarchical Enterprise LAN",
+    "routing_type": "Router on a Stick",
+    "domain": "corp.example.test",
+    "timezone": "Africa/Lagos"
+  },
+  "router": {
+    "hostname": "ENTERPRISE-CCR-01",
+    "vendor": "MikroTik",
+    "platform": "Cloud Core Router",
+    "operating_system": "RouterOS v7",
+    "management_ip": "192.168.99.1",
+    "interfaces": {
+      "ether1": {
+        "description": "Internet WAN",
+        "addressing": "DHCP",
+        "default_route": true
+      },
+      "ether2": {
+        "description": "Distribution Switch Trunk",
+        "mode": "802.1Q",
+        "tagged_vlans": [10, 20, 30, 40, 50, 99]
+      }
+    },
+    "services": {
+      "inter_vlan_routing": true,
+      "dhcp": true,
+      "dns_forwarding": true,
+      "source_nat": true,
+      "firewall": true,
+      "hotspot": "planned",
+      "bandwidth_management": "planned",
+      "ipsec_vpn": "optional"
+    }
+  },
+  "vlans": [
+    {
+      "id": 10,
+      "name": "STAFF",
+      "interface": "vlan10-staff",
+      "subnet": "192.168.10.0/24",
+      "gateway": "192.168.10.1",
+      "dhcp": true,
+      "dhcp_start": "192.168.10.50",
+      "dhcp_end": "192.168.10.250",
+      "dns": ["192.168.20.10"],
+      "lease_time": "8h"
+    },
+    {
+      "id": 20,
+      "name": "SERVERS",
+      "interface": "vlan20-servers",
+      "subnet": "192.168.20.0/24",
+      "gateway": "192.168.20.1",
+      "dhcp": false,
+      "dns": ["192.168.20.10"]
+    },
+    {
+      "id": 30,
+      "name": "CORPORATE-WIFI",
+      "interface": "vlan30-wifi",
+      "subnet": "192.168.30.0/24",
+      "gateway": "192.168.30.1",
+      "dhcp": true,
+      "dhcp_start": "192.168.30.50",
+      "dhcp_end": "192.168.30.250",
+      "dns": ["192.168.20.10"],
+      "lease_time": "8h"
+    },
+    {
+      "id": 40,
+      "name": "HOTSPOT",
+      "interface": "vlan40-hotspot",
+      "subnet": "192.168.40.0/24",
+      "gateway": "192.168.40.1",
+      "dhcp": true,
+      "dhcp_start": "192.168.40.50",
+      "dhcp_end": "192.168.40.250",
+      "dns": ["192.168.40.1"],
+      "lease_time": "2h",
+      "authentication_required": true,
+      "internal_network_access": false
+    },
+    {
+      "id": 50,
+      "name": "ADMINISTRATION",
+      "interface": "vlan50-admin",
+      "subnet": "192.168.50.0/24",
+      "gateway": "192.168.50.1",
+      "dhcp": true,
+      "dhcp_start": "192.168.50.50",
+      "dhcp_end": "192.168.50.250",
+      "dns": ["192.168.20.10"],
+      "lease_time": "8h"
+    },
+    {
+      "id": 99,
+      "name": "MANAGEMENT",
+      "interface": "vlan99-management",
+      "subnet": "192.168.99.0/24",
+      "gateway": "192.168.99.1",
+      "dhcp": false,
+      "restricted_access": true
+    },
+    {
+      "id": 999,
+      "name": "UNUSED-NATIVE",
+      "subnet": null,
+      "gateway": null,
+      "dhcp": false,
+      "routed": false
+    }
+  ],
+  "switches": [
+    {
+      "hostname": "DIST-SW-01",
+      "role": "Distribution Switch",
+      "vendor": "To Be Confirmed",
+      "layer": 2,
+      "management_ip": "192.168.99.11",
+      "management_vlan": 99,
+      "default_gateway": "192.168.99.1",
+      "spanning_tree": true,
+      "native_vlan": 999,
+      "allowed_vlans": [10, 20, 30, 40, 50, 99],
+      "connections": [
+        {
+          "destination": "ENTERPRISE-CCR-01",
+          "mode": "trunk"
+        },
+        {
+          "destination": "ACCESS-SW-01",
+          "mode": "trunk"
+        },
+        {
+          "destination": "DC01",
+          "mode": "access",
+          "vlan": 20
+        },
+        {
+          "destination": "MAIL01",
+          "mode": "access",
+          "vlan": 20
+        },
+        {
+          "destination": "FILE01",
+          "mode": "access",
+          "vlan": 20
+        }
+      ]
+    },
+    {
+      "hostname": "ACCESS-SW-01",
+      "role": "Access Switch",
+      "vendor": "To Be Confirmed",
+      "layer": 2,
+      "management_ip": "192.168.99.12",
+      "management_vlan": 99,
+      "default_gateway": "192.168.99.1",
+      "native_vlan": 999,
+      "allowed_vlans": [10, 20, 30, 40, 50, 99],
+      "access_vlans": [10, 30, 40, 50],
+      "spanning_tree": true
+    }
+  ],
+  "servers": [
+    {
+      "hostname": "DC01",
+      "role": "Domain Controller",
+      "operating_system": "Windows Server",
+      "ip_address": "192.168.20.10",
+      "subnet_mask": "255.255.255.0",
+      "gateway": "192.168.20.1",
+      "dns": ["192.168.20.10"],
+      "vlan": 20,
+      "domain": "corp.example.test",
+      "services": [
+        "Active Directory Domain Services",
+        "DNS",
+        "Kerberos",
+        "LDAP",
+        "Group Policy"
+      ],
+      "status": "planned"
+    },
+    {
+      "hostname": "MAIL01",
+      "role": "Enterprise Mail Server",
+      "operating_system": "Linux Server",
+      "ip_address": "192.168.20.20",
+      "subnet_mask": "255.255.255.0",
+      "gateway": "192.168.20.1",
+      "dns": ["192.168.20.10"],
+      "vlan": 20,
+      "services": [
+        "SMTP",
+        "Authenticated Mail Submission",
+        "IMAPS",
+        "TLS"
+      ],
+      "status": "planned"
+    },
+    {
+      "hostname": "FILE01",
+      "role": "File Transfer Server",
+      "operating_system": "Linux Server",
+      "ip_address": "192.168.20.30",
+      "subnet_mask": "255.255.255.0",
+      "gateway": "192.168.20.1",
+      "dns": ["192.168.20.10"],
+      "vlan": 20,
+      "services": [
+        "SFTP",
+        "Secure File Storage",
+        "User Access Control"
+      ],
+      "legacy_ftp": false,
+      "status": "planned"
+    }
+  ],
+  "hotspot": {
+    "name": "ENTERPRISE-HOTSPOT",
+    "interface": "vlan40-hotspot",
+    "vlan": 40,
+    "gateway": "192.168.40.1",
+    "address_pool": "pool-hotspot",
+    "portal_hostname": "hotspot.example.test",
+    "authentication": "RouterOS Local Users",
+    "https_required": true,
+    "radius_integration": "optional",
+    "portal": {
+      "title": "Enterprise Network Access Portal",
+      "branding": "Authorised Client Branding",
+      "logo": "images/client-logo.png",
+      "login_page": "login.html",
+      "logout_page": "logout.html",
+      "status_page": "status.html",
+      "error_page": "error.html",
+      "stylesheet": "style.css",
+      "responsive_design": true,
+      "public_demo_collects_credentials": false
+    },
+    "user_profiles": [
+      {
+        "name": "administrator",
+        "download_mbps": 50,
+        "upload_mbps": 20,
+        "session_timeout": "24h",
+        "idle_timeout": "30m"
+      },
+      {
+        "name": "management",
+        "download_mbps": 20,
+        "upload_mbps": 10,
+        "session_timeout": "12h",
+        "idle_timeout": "20m"
+      },
+      {
+        "name": "staff",
+        "download_mbps": 10,
+        "upload_mbps": 5,
+        "session_timeout": "8h",
+        "idle_timeout": "15m"
+      },
+      {
+        "name": "visitor",
+        "download_mbps": 3,
+        "upload_mbps": 1,
+        "session_timeout": "2h",
+        "idle_timeout": "10m"
+      }
+    ],
+    "status": "planned"
+  },
+  "security": {
+    "default_input_policy": "deny",
+    "default_forward_policy": "deny",
+    "stateful_firewall": true,
+    "wan_management_access": false,
+    "management_vlan": 99,
+    "management_protocols": [
+      "SSH",
+      "WinBox"
+    ],
+    "guest_network_isolation": true,
+    "hotspot_internal_access": false,
+    "hotspot_internet_requires_authentication": true,
+    "source_nat": "masquerade",
+    "fasttrack": false,
+    "server_access": "Explicit Service-Based Rules",
+    "ipv6_security": "Pending Configuration",
+    "production_credentials_in_repository": false
+  },
+  "vpn": {
+    "type": "Site-to-Site IPsec",
+    "status": "optional",
+    "remote_peer": null,
+    "remote_subnet": null,
+    "authentication": "Not Configured"
+  },
+  "monitoring": {
+    "router_logs": true,
+    "interface_monitoring": true,
+    "dhcp_lease_monitoring": true,
+    "firewall_statistics": true,
+    "hotspot_session_monitoring": "planned",
+    "configuration_backups": "planned"
+  },
+  "testing": {
+    "wan_connectivity": "pending",
+    "vlan_connectivity": "pending",
+    "dhcp_allocation": "pending",
+    "dns_resolution": "pending",
+    "domain_authentication": "pending",
+    "mail_services": "pending",
+    "file_transfer": "pending",
+    "hotspot_authentication": "pending",
+    "bandwidth_enforcement": "pending",
+    "guest_isolation": "pending",
+    "firewall_validation": "pending"
+  }
+}
